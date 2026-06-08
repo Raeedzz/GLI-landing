@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import posthog from "posthog-js";
 import AppleIcon from "./AppleIcon";
 
 const TARGET = "DOWNLOAD FOR MAC";
@@ -67,6 +68,7 @@ export default function DownloadButton() {
       id="hero-download-button"
       href="https://github.com/Raeedzz/GLI/releases/latest/download/Goonware.dmg"
       download
+      onClick={() => posthog.capture("download_clicked")}
       onMouseEnter={startCascade}
       onMouseLeave={resetText}
       onFocus={startCascade}

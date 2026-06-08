@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 
 const ASCII = "01{}[]()/\\$*#@%&?!~^|<>+=GoOnWaReabc23456789";
 const CASCADE_DURATION_MS = 760;
@@ -134,6 +135,7 @@ export default function AsciiIcon({
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       aria-label={ariaLabel}
+      onClick={() => posthog.capture("social_link_clicked", { href, label: ariaLabel })}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       onFocus={() => setHovering(true)}

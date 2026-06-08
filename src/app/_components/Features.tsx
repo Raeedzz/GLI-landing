@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import posthog from "posthog-js";
 
 const FEATURES = [
   {
@@ -82,6 +83,7 @@ export default function Features() {
 
   useEffect(() => {
     if (inView) {
+      posthog.capture("features_section_viewed");
       startTimer(INITIAL_DELAY_MS);
     } else {
       stopTimer();
@@ -211,9 +213,14 @@ export default function Features() {
   );
 
   const goTo = useCallback(
-    (i: number) => {
+    (i: number, method: "dot" | "swipe" | "keyboard" = "dot") => {
       const next = ((i % FEATURES.length) + FEATURES.length) % FEATURES.length;
       setActive(next);
+      posthog.capture("feature_navigated", {
+        feature_index: next,
+        feature_title: FEATURES[next].title,
+        method,
+      });
       if (inView) startTimer();
     },
     [startTimer, inView],
@@ -223,11 +230,27 @@ export default function Features() {
     function onKey(e: KeyboardEvent) {
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        setActive((a) => (a + 1) % FEATURES.length);
+        setActive((a) => {
+          const next = (a + 1) % FEATURES.length;
+          posthog.capture("feature_navigated", {
+            feature_index: next,
+            feature_title: FEATURES[next].title,
+            method: "keyboard",
+          });
+          return next;
+        });
         startTimer();
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        setActive((a) => (a - 1 + FEATURES.length) % FEATURES.length);
+        setActive((a) => {
+          const next = (a - 1 + FEATURES.length) % FEATURES.length;
+          posthog.capture("feature_navigated", {
+            feature_index: next,
+            feature_title: FEATURES[next].title,
+            method: "keyboard",
+          });
+          return next;
+        });
         startTimer();
       }
     }
@@ -249,7 +272,7 @@ export default function Features() {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {}
     if (Math.abs(dx) > 40) {
-      goTo(active + (dx < 0 ? 1 : -1));
+      goTo(active + (dx < 0 ? 1 : -1), "swipe");
     }
   }
 
